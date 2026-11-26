@@ -1,7 +1,7 @@
 ---
 title: "Map"
 date: 2026-10-20 15:05:00
-updated: 2026-11-26 21:09:50
+updated: 2026-11-26 21:22:54
 categories: ["GO / GO学习笔记"]
 tags: ["飞书"]
 ---
@@ -10,8 +10,8 @@ tags: ["飞书"]
 
 原生的map是非线程安全的
 
-- hash表
-- 桶
+- hash表：B，buckts指针
+- 桶：tophash，kv，overflow，无红黑树
 
 hmap 负责全局调度、桶寻址与扩容管控，bucket 承载实际KV存储，搭配 tophash 快速过滤、overflow 链表处理冲突，构成 Go map 的整套底层实现。
 
