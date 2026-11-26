@@ -1,7 +1,7 @@
 ---
 title: "Coding Agent"
 date: 2026-11-17 20:24:14
-updated: 2026-11-25 17:16:50
+updated: 2026-11-26 19:21:16
 categories: ["AI / Agent开发"]
 tags: ["飞书"]
 ---
@@ -28,3 +28,10 @@ tags: ["飞书"]
 2. 长内容截断
 3. 响应是否让AI能清晰
 4. 是否灵活可靠可用
+
+
+
+## 细节
+
+1. 消息持久化：ChatModelAgentMiddleware.AfterModelRewriteState，在每次更新完毕state之后处理，这里可以拿到最新的msg，可以业务定义store实现
+2.
