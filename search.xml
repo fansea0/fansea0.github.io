@@ -4,6 +4,56 @@
   
     
     <entry>
+      <title>NewApi</title>
+      <link href="/2026/12/02/2026-12-02-feishu-newapi/"/>
+      <url>/2026/12/02/2026-12-02-feishu-newapi/</url>
+      
+        <content type="html"><![CDATA[<p>我想弄懂哪些？</p><ul><li>计费如何实现？图片如何计费？</li><li>接口是如何统一化的？</li><li>高可用智能路由如何实现？</li></ul><h3 id="为什么需要-NewAPI？核心功能一览"><a href="#为什么需要-NewAPI？核心功能一览" class="headerlink" title="为什么需要 NewAPI？核心功能一览"></a>为什么需要 NewAPI？核心功能一览</h3><p>如果你手头有多个来源的 AI API（免费或付费），直接使用会面临接口不一、密钥分散、难以管理的问题。NewAPI 正是为了解决这些痛点而生：</p><ul><li><strong>异构接口统一化：</strong> 将数十种不同格式的上游 API（包括本地模型）自动转换为标准的 OpenAI 接口格式，下游应用无需为每个模型单独适配。</li><li><strong>精细的权限与额度管控：</strong> 内置可视化面板，支持多用户管理。你可以为每个下发的 API 密钥（Token）精确设定调用额度、频率限制和有效期，轻松实现算力的安全分享或分发。</li><li><strong>高可用智能路由：</strong> 可以将多个相同模型的 API 渠道（Channel）组成一个池子，系统会按权重动态轮询，并在某个渠道故障时自动重试，确保服务的稳定性。</li><li><strong>透明的用量监控：</strong> 提供详细的数据看板，清晰记录每个模型、每次请求、每个用户的 Token 消耗量与延迟，资金和用量一目了然。</li></ul>]]></content>
+      
+      
+      <categories>
+          
+          <category> AI </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> 飞书 </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
+      <title>GC</title>
+      <link href="/2026/11/26/2026-11-26-feishu-gc/"/>
+      <url>/2026/11/26/2026-11-26-feishu-gc/</url>
+      
+        <content type="html"><![CDATA[<p><a href="https://www.bilibili.com/video/BV1wz4y1y7Kd/?spm_id_from=333.788.videopod.episodes&vd_source=a9301ac3f3e1c00092a9593234be6441&p=7">www.bilibili.com</a></p><h2 id="三色标记法"><a href="#三色标记法" class="headerlink" title="三色标记法"></a>三色标记法</h2><ol><li>所有对象初始白色（Go标记期间新建对象直接黑色，避免误收）</li><li>从根集合Root Set出发，找到的对象标灰，放入待扫描队列</li><li>取出灰色对象：它引用的白色对象标灰入队；该对象全部引用扫描完，变成黑色</li><li>待扫描队列为空 → 标记结束；剩下白色就是垃圾，清扫回收</li></ol><p>关键点：并发场景会出现黑指向白，破坏规则，Go靠混合写屏障解决。</p><p><img src="/images/feishu/MReqbjpnsontIUx3qr5cnTt0nvh.png"></p><h2 id="问题"><a href="#问题" class="headerlink" title="问题"></a>问题</h2><p>不使用STW机制，会发生比如说对象4已经被扫过了，这个时候进入到对象7了，</p><p>但是因为程序一直还在引用对象4，可能会在扫到对象7的时候，又去关联对象3。这个时候，对象2在扫到对象3之前，就已经取消关联了。这会导致对象3不会被对象2扫到。</p><p>然而，对象4已经被扫过了，也不会继续扫，导致对象3虽然被引用，但会被留白。</p><ul><li>白色对象被黑色对象引用。</li><li>灰色对象对白色对象的可达关系被破坏。</li></ul><p>其实总的来说，就是白色对象没有和灰色对象建立关联关系，但是它确实被黑色对象所关联，证明它是被引用的。这种情况下，它会出现对象丢失。</p><p><img src="/images/feishu/UfKobYM5aonoc8xc554ckZhJnB2.png"></p><h2 id="问题避免"><a href="#问题避免" class="headerlink" title="问题避免"></a>问题避免</h2><h3 id="强三色不变式"><a href="#强三色不变式" class="headerlink" title="强三色不变式"></a>强三色不变式</h3><p><img src="/images/feishu/ZUdMbJ4IYoKAnzxIPJOcroufn1d.png"></p><h3 id="弱三色不变式"><a href="#弱三色不变式" class="headerlink" title="弱三色不变式"></a>弱三色不变式</h3><p><img src="/images/feishu/VR0HbcPPIotzcgxqC7RcgweSnrd.png"></p><h3 id="屏障机制"><a href="#屏障机制" class="headerlink" title="屏障机制"></a>屏障机制</h3><p><img src="/images/feishu/TJMPbYOSaooqJex5VVCci7IonCd.png"></p><ol><li><p>插入屏障</p><ol><li>栈对象：栈对象在清理结束时，stw重新标记</li><li>堆对象：由于每次引用都要判断，消耗大，所以只在堆应用，当黑色对象引用白色对象，那么把白色对象置灰</li></ol></li><li><p>删除屏障：</p></li></ol><blockquote><p>上游（G）已经删掉指向 X 的引用了，X 现在单独是灰色；X 下游还有子对象 Y，那扫描 X 的时候，X 会变黑、Y 会被标记。但是 X 本身已经没有 Root、没有任何存活引用了啊？</p></blockquote><p>没错，<strong>X 本轮会被标记成存活（变黑），它的子对象也跟着存活</strong>，哪怕 X 事实上已经和 Root 断开，是真正的垃圾。 这就是 Yuasa 屏障的代价：<strong>浮动垃圾（floating garbage）</strong>。</p>]]></content>
+      
+      
+      <categories>
+          
+          <category> GO / GO学习笔记 </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> 飞书 </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>微信小程序</title>
       <link href="/2026/11/18/2026-11-18-feishu-post-4b770894/"/>
       <url>/2026/11/18/2026-11-18-feishu-post-4b770894/</url>
@@ -33,7 +83,7 @@
       <link href="/2026/11/17/2026-11-17-feishu-coding-agent/"/>
       <url>/2026/11/17/2026-11-17-feishu-coding-agent/</url>
       
-        <content type="html"><![CDATA[<h2 id="基础工具"><a href="#基础工具" class="headerlink" title="基础工具"></a>基础工具</h2><ul><li><p>read_file：读取文件，主要关注参数：分页、limit等</p><ul><li>截断方案：</li></ul></li><li><p>write_file：创建或覆盖文件，尾部新增内容使用复制原文+append新内容走覆盖全文。需要原子性</p><ul><li>方案：新建临时文件，处理完成之后rename。并发场景可以把多任务放在队列中，逐个执行</li></ul></li><li><p>edit_file：精确替换文件内容</p><ul><li>方案：pi使用的是精确文字匹配+fuzzy兜底（ai输出内容可能格式漂移，归一化再匹配）</li></ul></li><li><p>Glob</p></li><li><p>Grep</p></li></ul><h2 id="工具定义"><a href="#工具定义" class="headerlink" title="工具定义"></a>工具定义</h2><ol><li>基础实现功能</li><li>长内容截断</li><li>响应是否让AI能清晰</li><li>是否灵活可靠可用</li></ol>]]></content>
+        <content type="html"><![CDATA[<h2 id="基础工具"><a href="#基础工具" class="headerlink" title="基础工具"></a>基础工具</h2><ul><li><p>read_file：读取文件，主要关注参数：分页、limit等</p><ul><li>截断方案：</li></ul></li><li><p>write_file：创建或覆盖文件，尾部新增内容使用复制原文+append新内容走覆盖全文。需要原子性</p><ul><li>方案：新建临时文件，处理完成之后rename。并发场景可以把多任务放在队列中，逐个执行</li></ul></li><li><p>edit_file：精确替换文件内容</p><ul><li>方案：pi使用的是精确文字匹配+fuzzy兜底（ai输出内容可能格式漂移，归一化再匹配）</li></ul></li><li><p>Glob</p></li><li><p>Grep</p></li></ul><h2 id="工具定义"><a href="#工具定义" class="headerlink" title="工具定义"></a>工具定义</h2><ol><li>基础实现功能</li><li>长内容截断</li><li>响应是否让AI能清晰</li><li>是否灵活可靠可用</li></ol><h2 id="细节"><a href="#细节" class="headerlink" title="细节"></a>细节</h2><ol><li>消息持久化：ChatModelAgentMiddleware.AfterModelRewriteState，在每次更新完毕state之后处理，这里可以拿到最新的msg，可以业务定义store实现</li><li></li></ol>]]></content>
       
       
       <categories>
@@ -708,7 +758,7 @@
       <link href="/2026/10/20/2026-10-20-feishu-map/"/>
       <url>/2026/10/20/2026-10-20-feishu-map/</url>
       
-        <content type="html"><![CDATA[<h2 id="map的实现设计"><a href="#map的实现设计" class="headerlink" title="map的实现设计"></a>map的实现设计</h2><p>原生的map是非线程安全的</p><ul><li>hash表</li><li>桶</li></ul><p><img src="/images/feishu/GkapbdaaCoU5cfxEBIncID5dn5g.png"></p><p><img src="/images/feishu/SYBfbvLaOomzZdxKNA7ctHopnJd.png"></p><p><strong>同一个 map 里面，所有桶的总大小全部一模一样！</strong> 哪怕 key、value 大小不一样（比如 map [string] int），只要是这一个 map，它所有 bmap（主桶、溢出桶）尺寸固定相等。</p><p>当map初始化的时候，他内部捅的大小的字结束就固定了，设计的原因，就是我就可以通过每个桶大小，因为所有的桶它是排放连续的就可以通过桶的大小，然后逐个的去定位第i个桶</p><blockquote><p>你可以简单理解： buckets 指向<strong>第 0 号桶的起始地址</strong>。 想拿到第 i 个桶：地址 &#x3D; buckets + i * 单个桶的大小。</p></blockquote><p>那有个疑问，如果value存放了string，string长度不一样，那怎么保障每个桶长度一致呢？</p><p>事实上，string 是包装头，桶里只存这个头，超长文本放外面堆内存。</p><p><img src="/images/feishu/LiQdbGEwnoKYDRxVbbvcCCwMnzd.png"></p><ol><li><strong>如何根据key定位到bmap？</strong></li></ol><p>先计算key的哈希值，取哈希低位与(2^B - 1)按位与得到桶编号，再通过hmap的buckets指针找到主桶数组起始地址，第i个桶地址&#x3D;起始地址+i×单个桶大小。若正在扩容，需先去oldbuckets的对应旧桶查找。  </p><ol><li><strong>tophash的作用是什么？</strong></li></ol><p>每个桶开头有8个tophash值，存对应slot中key的哈希高8位。查找时先对比tophash，不同则跳过该slot，相同再比较真实key，减少key比较次数。  </p><ol><li><strong>B的含义及作用？</strong></li></ol><p>B是hmap中记录的整数，<strong>主桶数量&#x3D;2^B</strong>。用2的幂次方桶数，可通过“哈希低位&amp;(2^B-1)”快速计算桶编号，比取模快；扩容时B+1，桶数翻倍，提升查找效率。  </p><ol><li><strong>哈希表何时会“变长”？</strong></li></ol><p>当负载因子&gt;6.5或溢出桶过多时，触发扩容，B增大，主桶数组长度从2^B变为2^(B+1)，旧桶数据搬迁到新桶数组。  </p><h2 id="如何顺序读"><a href="#如何顺序读" class="headerlink" title="如何顺序读"></a>如何顺序读</h2><p>Key 用slice保存，顺序由外部控制，for range这个Slice实现</p><h2 id="扩容机制"><a href="#扩容机制" class="headerlink" title="扩容机制"></a>扩容机制</h2><p>渐进式，分配新的地址空间，每次put和get操作迁移部分，降低stw时间</p><h2 id="delete元素会释放空间吗"><a href="#delete元素会释放空间吗" class="headerlink" title="delete元素会释放空间吗"></a>delete元素会释放空间吗</h2><p>桶的大小是固定的，会把位置设置为空，使元素无法被指向，让他的内容后续可以被GC掉</p>]]></content>
+        <content type="html"><![CDATA[<h2 id="map的实现设计"><a href="#map的实现设计" class="headerlink" title="map的实现设计"></a>map的实现设计</h2><p>原生的map是非线程安全的</p><ul><li>hash表：B，buckts指针</li><li>桶：tophash，kv，overflow，无红黑树</li></ul><p>hmap 负责全局调度、桶寻址与扩容管控，bucket 承载实际KV存储，搭配 tophash 快速过滤、overflow 链表处理冲突，构成 Go map 的整套底层实现。</p><p><code>hmap</code> 是哈希表的总管，维护整张表的元信息：元素总数、负载因子、扩容状态，还有核心成员变量 <code>B</code> 与 <code>buckets</code>。其中 <code>B</code> 代表桶数量的指数，桶总数 &#x3D; 2^B；定位桶时，取 key 哈希值的低 B 位，直接算出桶数组下标，快速找到目标桶。<code>buckets</code> 指针指向一块连续的桶数组，所有真实的 KV 数据都放在这些桶里。</p><p><code>bucket</code> 是存储单元，单个桶固定有8个槽位，最多存放8组 KV。桶内有 <code>tophash</code> 数组，保存每个 key 哈希的高8位。无论是 put 写入还是 get 查询，定位到桶之后，会先用目标 key 的高8位和 tophash 快速匹配；匹配成功，再对比完整 key 确认是不是目标数据。如果当前桶全部槽位遍历完都找不到，就顺着 <code>overflow</code> 指针，继续遍历链式相连的溢出桶。这个高8位前置比对，是典型的空间换时间优化，减少完整key对比开销；哪怕单个桶链数据堆积，Go map 也不会转成红黑树，只会持续追加溢出桶，依靠扩容分散压力。</p><p><img src="/images/feishu/GkapbdaaCoU5cfxEBIncID5dn5g.png"></p><p><img src="/images/feishu/SYBfbvLaOomzZdxKNA7ctHopnJd.png"></p><p><strong>同一个 map 里面，所有桶的总大小全部一模一样！</strong> 哪怕 key、value 大小不一样（比如 map [string] int），只要是这一个 map，它所有 bmap（主桶、溢出桶）尺寸固定相等。</p><p>当map初始化的时候，他内部捅的大小的字结束就固定了，设计的原因，就是我就可以通过每个桶大小，因为所有的桶它是排放连续的就可以通过桶的大小，然后逐个的去定位第i个桶</p><blockquote><p>你可以简单理解： buckets 指向<strong>第 0 号桶的起始地址</strong>。 想拿到第 i 个桶：地址 &#x3D; buckets + i * 单个桶的大小。</p></blockquote><p>那有个疑问，如果value存放了string，string长度不一样，那怎么保障每个桶长度一致呢？</p><p>事实上，string 是包装头，桶里只存这个头，超长文本放外面堆内存。</p><p><img src="/images/feishu/LiQdbGEwnoKYDRxVbbvcCCwMnzd.png"></p><ol><li><strong>如何根据key定位到bmap？</strong></li></ol><p>先计算key的哈希值，取哈希低位与(2^B - 1)按位与得到桶编号，再通过hmap的buckets指针找到主桶数组起始地址，第i个桶地址&#x3D;起始地址+i×单个桶大小。若正在扩容，需先去oldbuckets的对应旧桶查找。  </p><ol><li><strong>tophash的作用是什么？</strong></li></ol><p>每个桶开头有8个tophash值，存对应slot中key的哈希高8位。查找时先对比tophash，不同则跳过该slot，相同再比较真实key，减少key比较次数。  </p><ol><li><strong>B的含义及作用？</strong></li></ol><p>B是hmap中记录的整数，<strong>主桶数量&#x3D;2^B</strong>。用2的幂次方桶数，可通过“哈希低位&amp;(2^B-1)”快速计算桶编号，比取模快；扩容时B+1，桶数翻倍，提升查找效率。  </p><ol><li><strong>哈希表何时会“变长”？</strong></li></ol><p>当负载因子&gt;6.5或溢出桶过多时，触发扩容，B增大，主桶数组长度从2^B变为2^(B+1)，旧桶数据搬迁到新桶数组。  </p><h2 id="如何顺序读"><a href="#如何顺序读" class="headerlink" title="如何顺序读"></a>如何顺序读</h2><p>Key 用slice保存，顺序由外部控制，for range这个Slice实现</p><h2 id="扩容机制"><a href="#扩容机制" class="headerlink" title="扩容机制"></a>扩容机制</h2><p>渐进式，分配新的地址空间，每次put和get操作迁移部分，降低stw时间</p><h2 id="delete元素会释放空间吗"><a href="#delete元素会释放空间吗" class="headerlink" title="delete元素会释放空间吗"></a>delete元素会释放空间吗</h2><p>桶的大小是固定的，会把位置设置为空，使元素无法被指向，让他的内容后续可以被GC掉</p>]]></content>
       
       
       <categories>

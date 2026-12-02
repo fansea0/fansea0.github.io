@@ -427,7 +427,7 @@
             <span class="wiki-node-icon"><svg class="wiki-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 6.75A1.75 1.75 0 0 1 4.75 5h4.1c.46 0 .9.18 1.23.51L11.5 7h7.75A1.75 1.75 0 0 1 21 8.75v8.5A1.75 1.75 0 0 1 19.25 19H4.75A1.75 1.75 0 0 1 3 17.25V6.75Z"/></svg></span>
             <span class="wiki-node-name">AI</span>
           </a>
-          <span class="wiki-node-count">20</span>
+          <span class="wiki-node-count">21</span>
         </div>
         
 
@@ -722,6 +722,18 @@
     
   
     
+      <li class="wiki-node wiki-node-doc" data-doc="2026/12/02/2026-12-02-feishu-newapi/">
+        <div class="wiki-node-row">
+          <span class="wiki-node-toggle wiki-node-toggle-blank"></span>
+          <a class="wiki-node-link" href="/2026/12/02/2026-12-02-feishu-newapi/" title="NewApi">
+            <span class="wiki-node-icon"><svg class="wiki-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 3.75A1.75 1.75 0 0 1 7.75 2h5.44c.46 0 .91.19 1.23.52l3.06 3.1c.33.33.52.78.52 1.24v13.64A1.75 1.75 0 0 1 16.25 21h-8.5A1.75 1.75 0 0 1 6 19.25V3.75Z"/><path fill="#fff" d="M14 2.6v3.2c0 .4.3.7.7.7h3.1L14 2.6Z"/></svg></span>
+            <span class="wiki-node-name">NewApi</span>
+          </a>
+        </div>
+      </li>
+    
+  
+    
       <li class="wiki-node wiki-node-doc" data-doc="2026/10/26/2026-10-26-feishu-ai/">
         <div class="wiki-node-row">
           <span class="wiki-node-toggle wiki-node-toggle-blank"></span>
@@ -772,7 +784,7 @@
             <span class="wiki-node-icon"><svg class="wiki-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 6.75A1.75 1.75 0 0 1 4.75 5h4.1c.46 0 .9.18 1.23.51L11.5 7h7.75A1.75 1.75 0 0 1 21 8.75v8.5A1.75 1.75 0 0 1 19.25 19H4.75A1.75 1.75 0 0 1 3 17.25V6.75Z"/></svg></span>
             <span class="wiki-node-name">GO</span>
           </a>
-          <span class="wiki-node-count">7</span>
+          <span class="wiki-node-count">8</span>
         </div>
         
 
@@ -788,11 +800,23 @@
             <span class="wiki-node-icon"><svg class="wiki-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 6.75A1.75 1.75 0 0 1 4.75 5h4.1c.46 0 .9.18 1.23.51L11.5 7h7.75A1.75 1.75 0 0 1 21 8.75v8.5A1.75 1.75 0 0 1 19.25 19H4.75A1.75 1.75 0 0 1 3 17.25V6.75Z"/></svg></span>
             <span class="wiki-node-name">GO学习笔记</span>
           </a>
-          <span class="wiki-node-count">6</span>
+          <span class="wiki-node-count">7</span>
         </div>
         
 
 <ul class="wiki-tree-list">
+  
+    
+      <li class="wiki-node wiki-node-doc" data-doc="2026/11/26/2026-11-26-feishu-gc/">
+        <div class="wiki-node-row">
+          <span class="wiki-node-toggle wiki-node-toggle-blank"></span>
+          <a class="wiki-node-link" href="/2026/11/26/2026-11-26-feishu-gc/" title="GC">
+            <span class="wiki-node-icon"><svg class="wiki-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 3.75A1.75 1.75 0 0 1 7.75 2h5.44c.46 0 .91.19 1.23.52l3.06 3.1c.33.33.52.78.52 1.24v13.64A1.75 1.75 0 0 1 16.25 21h-8.5A1.75 1.75 0 0 1 6 19.25V3.75Z"/><path fill="#fff" d="M14 2.6v3.2c0 .4.3.7.7.7h3.1L14 2.6Z"/></svg></span>
+            <span class="wiki-node-name">GC</span>
+          </a>
+        </div>
+      </li>
+    
   
     
       <li class="wiki-node wiki-node-doc" data-doc="2026/11/13/2026-11-13-feishu-sync/">
@@ -972,7 +996,7 @@
             
 
 <span class="post-pubtime">
-  2026-10-20 17:23:18
+  2026-11-26 21:22:54
 </span>
 
 
@@ -1001,9 +1025,12 @@
         <div class="markdown-body">
           <h2 id="map的实现设计"><a href="#map的实现设计" class="headerlink" title="map的实现设计"></a>map的实现设计</h2><p>原生的map是非线程安全的</p>
 <ul>
-<li>hash表</li>
-<li>桶</li>
+<li>hash表：B，buckts指针</li>
+<li>桶：tophash，kv，overflow，无红黑树</li>
 </ul>
+<p>hmap 负责全局调度、桶寻址与扩容管控，bucket 承载实际KV存储，搭配 tophash 快速过滤、overflow 链表处理冲突，构成 Go map 的整套底层实现。</p>
+<p><code>hmap</code> 是哈希表的总管，维护整张表的元信息：元素总数、负载因子、扩容状态，还有核心成员变量 <code>B</code> 与 <code>buckets</code>。其中 <code>B</code> 代表桶数量的指数，桶总数 &#x3D; 2^B；定位桶时，取 key 哈希值的低 B 位，直接算出桶数组下标，快速找到目标桶。<code>buckets</code> 指针指向一块连续的桶数组，所有真实的 KV 数据都放在这些桶里。</p>
+<p><code>bucket</code> 是存储单元，单个桶固定有8个槽位，最多存放8组 KV。桶内有 <code>tophash</code> 数组，保存每个 key 哈希的高8位。无论是 put 写入还是 get 查询，定位到桶之后，会先用目标 key 的高8位和 tophash 快速匹配；匹配成功，再对比完整 key 确认是不是目标数据。如果当前桶全部槽位遍历完都找不到，就顺着 <code>overflow</code> 指针，继续遍历链式相连的溢出桶。这个高8位前置比对，是典型的空间换时间优化，减少完整key对比开销；哪怕单个桶链数据堆积，Go map 也不会转成红黑树，只会持续追加溢出桶，依靠扩容分散压力。</p>
 <p><img src="/images/feishu/GkapbdaaCoU5cfxEBIncID5dn5g.png"></p>
 <p><img src="/images/feishu/SYBfbvLaOomzZdxKNA7ctHopnJd.png"></p>
 <p><strong>同一个 map 里面，所有桶的总大小全部一模一样！</strong> 哪怕 key、value 大小不一样（比如 map [string] int），只要是这一个 map，它所有 bmap（主桶、溢出桶）尺寸固定相等。</p>
