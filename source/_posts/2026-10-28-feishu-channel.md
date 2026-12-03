@@ -1,7 +1,7 @@
 ---
 title: "Channel"
 date: 2026-10-28 16:23:54
-updated: 2026-10-28 16:44:42
+updated: 2026-12-02 21:59:16
 categories: ["GO / GO学习笔记"]
 tags: ["飞书"]
 ---
@@ -39,3 +39,19 @@ type hchan struct {
 ```
 
 ![](/images/feishu/EyiqbAP0Oo5gnpxCE6CcPSAgnXg.png)
+
+## 基本使用
+
+```Go
+// for range ch
+// 如果ch存在缓冲，即使ch关闭了，for也会读完才会关闭
+
+for {
+// 等同于
+    v, ok := <- ch
+    if !ok {
+        break
+    }
+    handle(v)
+}
+```
