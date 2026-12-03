@@ -996,7 +996,7 @@
             
 
 <span class="post-pubtime">
-  2026-10-28 16:44:42
+  2026-12-02 21:59:16
 </span>
 
 
@@ -1031,6 +1031,7 @@
 <figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">type</span> hchan <span class="keyword">struct</span> &#123;</span><br><span class="line">  qcount   <span class="type">uint</span>           <span class="comment">// 当前长度</span></span><br><span class="line">  dataqsiz <span class="type">uint</span>           <span class="comment">// 缓冲区大小</span></span><br><span class="line">  </span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 环形队列组成</span></span><br><span class="line">  buf      unsafe.Pointer <span class="comment">// 数组头指针，用于标识数组</span></span><br><span class="line">  elemsize <span class="type">uint16</span></span><br><span class="line">  sendx    <span class="type">uint</span>   <span class="comment">// 发送数据的索引</span></span><br><span class="line">  recvx    <span class="type">uint</span>   <span class="comment">// 接受数据的索引</span></span><br><span class="line">  </span><br><span class="line">  </span><br><span class="line">  recvq    waitq  <span class="comment">// list of recv waiters</span></span><br><span class="line">  sendq    waitq  <span class="comment">// list of send waiters</span></span><br><span class="line"></span><br><span class="line">  closed   <span class="type">uint32</span> <span class="comment">// close操作会把该字段设置为1</span></span><br><span class="line">  lock mutex <span class="comment">// 同步close操作</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p><img src="/images/feishu/EyiqbAP0Oo5gnpxCE6CcPSAgnXg.png"></p>
+<h2 id="基本使用"><a href="#基本使用" class="headerlink" title="基本使用"></a>基本使用</h2><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// for range ch</span></span><br><span class="line"><span class="comment">// 如果ch存在缓冲，即使ch关闭了，for也会读完才会关闭</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> &#123;</span><br><span class="line"><span class="comment">// 等同于</span></span><br><span class="line">    v, ok := &lt;- ch</span><br><span class="line">    <span class="keyword">if</span> !ok &#123;</span><br><span class="line">        <span class="keyword">break</span></span><br><span class="line">    &#125;</span><br><span class="line">    handle(v)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
         </div>
 
@@ -1081,7 +1082,7 @@
     </div>
     <div class="catalog-content">
       
-        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E4%B9%89"><span class="toc-text">定义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8E%E5%AE%9E%E7%8E%B0"><span class="toc-text">结构与实现</span></a></li></ol>
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E4%B9%89"><span class="toc-text">定义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8E%E5%AE%9E%E7%8E%B0"><span class="toc-text">结构与实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8"><span class="toc-text">基本使用</span></a></li></ol>
       
     </div>
   </div>
