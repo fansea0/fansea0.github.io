@@ -4,11 +4,36 @@
   
     
     <entry>
+      <title>学习笔记</title>
+      <link href="/2026/12/09/2026-12-09-feishu-post-d5d4e481/"/>
+      <url>/2026/12/09/2026-12-09-feishu-post-d5d4e481/</url>
+      
+        <content type="html"><![CDATA[<p>关键方法</p><ul><li><p>Distribute（@middleware&#x2F;distributor.go）：分发用户的请求到对应渠道</p><ul><li>SelectChannelForRequest：选择渠道</li></ul></li><li><p>TokenAuth（@middleware&#x2F;auth.go）</p><ul><li>获取到请求token，兼容authoripic、gemini</li><li>校验token找到用户,校验IP白名单</li><li>选择group：使用tokenGroup还是userGroup（tokenGroup &gt; userGroup）</li><li>将鉴权信息注入c.context</li></ul></li><li><p>ModelRequestRateLimit：</p><ul><li><p>redisRateLimitHandler：成功数量key、最近成功时间key</p><ul><li>now超过配置duration请求拦截</li></ul></li></ul></li></ul>]]></content>
+      
+      
+      <categories>
+          
+          <category> AI / NewApi </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> 飞书 </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>NewApi</title>
       <link href="/2026/12/02/2026-12-02-feishu-newapi/"/>
       <url>/2026/12/02/2026-12-02-feishu-newapi/</url>
       
-        <content type="html"><![CDATA[<p>我想弄懂哪些？</p><ul><li><p>计费如何实现？图片如何计费？</p><ul><li>usage字段 + 服务计算兜底（部分接口不支持usage、流响应输出截断没拿到usage）</li></ul></li><li><p>接口是如何统一化的？</p><p>- </p></li><li><p>高可用智能路由如何实现？</p></li></ul><h3 id="为什么需要-NewAPI？核心功能一览"><a href="#为什么需要-NewAPI？核心功能一览" class="headerlink" title="为什么需要 NewAPI？核心功能一览"></a>为什么需要 NewAPI？核心功能一览</h3><p>如果你手头有多个来源的 AI API（免费或付费），直接使用会面临接口不一、密钥分散、难以管理的问题。NewAPI 正是为了解决这些痛点而生：</p><ul><li><strong>异构接口统一化：</strong> 将数十种不同格式的上游 API（包括本地模型）自动转换为标准的 OpenAI 接口格式，下游应用无需为每个模型单独适配。</li><li><strong>精细的权限与额度管控：</strong> 内置可视化面板，支持多用户管理。你可以为每个下发的 API 密钥（Token）精确设定调用额度、频率限制和有效期，轻松实现算力的安全分享或分发。</li><li><strong>高可用智能路由：</strong> 可以将多个相同模型的 API 渠道（Channel）组成一个池子，系统会按权重动态轮询，并在某个渠道故障时自动重试，确保服务的稳定性。</li><li><strong>透明的用量监控：</strong> 提供详细的数据看板，清晰记录每个模型、每次请求、每个用户的 Token 消耗量与延迟，资金和用量一目了然。</li></ul>]]></content>
+        <content type="html"><![CDATA[<p>我想弄懂哪些？</p><ul><li><p>计费如何实现？图片如何计费？</p><ul><li>usage字段 + 服务计算兜底（部分接口不支持usage、流响应输出截断没拿到usage）</li></ul></li><li><p>接口是如何统一化的？</p></li><li><p>高可用智能路由如何实现？</p></li></ul><h3 id="为什么需要-NewAPI？核心功能一览"><a href="#为什么需要-NewAPI？核心功能一览" class="headerlink" title="为什么需要 NewAPI？核心功能一览"></a>为什么需要 NewAPI？核心功能一览</h3><p>如果你手头有多个来源的 AI API（免费或付费），直接使用会面临接口不一、密钥分散、难以管理的问题。NewAPI 正是为了解决这些痛点而生：</p><ul><li><strong>异构接口统一化：</strong> 将数十种不同格式的上游 API（包括本地模型）自动转换为标准的 OpenAI 接口格式，下游应用无需为每个模型单独适配。</li><li><strong>精细的权限与额度管控：</strong> 内置可视化面板，支持多用户管理。你可以为每个下发的 API 密钥（Token）精确设定调用额度、频率限制和有效期，轻松实现算力的安全分享或分发。</li><li><strong>高可用智能路由：</strong> 可以将多个相同模型的 API 渠道（Channel）组成一个池子，系统会按权重动态轮询，并在某个渠道故障时自动重试，确保服务的稳定性。</li><li><strong>透明的用量监控：</strong> 提供详细的数据看板，清晰记录每个模型、每次请求、每个用户的 Token 消耗量与延迟，资金和用量一目了然。</li></ul><h2 id="概念"><a href="#概念" class="headerlink" title="概念"></a>概念</h2><ol><li>分组：代码</li></ol><h2 id="分布式"><a href="#分布式" class="headerlink" title="分布式"></a>分布式</h2><h3 id="配置同步"><a href="#配置同步" class="headerlink" title="配置同步"></a>配置同步</h3><p><img src="/images/feishu/Bx5nbI8YmowAeCxxh0jcCyZgnLf.png"></p>]]></content>
       
       
       <categories>
