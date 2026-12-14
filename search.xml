@@ -8,7 +8,7 @@
       <link href="/2026/12/09/2026-12-09-feishu-post-d5d4e481/"/>
       <url>/2026/12/09/2026-12-09-feishu-post-d5d4e481/</url>
       
-        <content type="html"><![CDATA[<p>关键方法</p><ul><li><p>Distribute（@middleware&#x2F;distributor.go）：分发用户的请求到对应渠道</p><ul><li>SelectChannelForRequest：选择渠道</li></ul></li><li><p>TokenAuth（@middleware&#x2F;auth.go）</p><ul><li>获取到请求token，兼容authoripic、gemini</li><li>校验token找到用户,校验IP白名单</li><li>选择group：使用tokenGroup还是userGroup（tokenGroup &gt; userGroup）</li><li>将鉴权信息注入c.context</li></ul></li><li><p>ModelRequestRateLimit：</p><ul><li><p>redisRateLimitHandler：成功数量key、最近成功时间key</p><ul><li>now超过配置duration请求拦截</li></ul></li></ul></li></ul>]]></content>
+        <content type="html"><![CDATA[<p>关键方法</p><ul><li><p>Distribute（@middleware&#x2F;distributor.go）：分发用户的请求到对应渠道</p><ul><li>SelectChannelForRequest：选择渠道</li></ul></li><li><p>TokenAuth（@middleware&#x2F;auth.go）</p><ul><li>获取到请求token，兼容authoripic、gemini</li><li>校验token找到用户,校验IP白名单</li><li>选择group：使用tokenGroup还是userGroup（tokenGroup &gt; userGroup）</li><li>将鉴权信息注入c.context</li></ul></li><li><p>ModelRequestRateLimit：</p><ul><li><p>redisRateLimitHandler：成功数量key、最近成功时间key</p><ul><li>now超过配置duration请求拦截</li></ul></li></ul></li></ul><p>阿尔法智算：</p><p>Channel -&gt; 分组</p><p>模型 * 分组 笛卡儿积</p><p>调用的延时时间线不知道怎么搞的</p>]]></content>
       
       
       <categories>
